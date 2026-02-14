@@ -8,7 +8,7 @@ from utils.logger import logger
 load_dotenv()
 
 def main():
-    init_db()
+    # init_db()
     logger.info("База инициализирована")
 
     token = os.getenv("TOKEN")

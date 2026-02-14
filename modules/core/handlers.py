@@ -10,18 +10,18 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
     user_id = user.id
 
-    conn = get_connection()
-    with conn.cursor() as cur:
-        cur.execute("""
-            INSERT INTO users (user_id, username, first_name, last_active)
-            VALUES (%s, %s, %s, CURRENT_DATE)
-            ON CONFLICT (user_id) DO UPDATE
-            SET last_active = CURRENT_DATE
-            RETURNING readings_balance
-        """, (user_id, user.username, user.first_name))
-        balance = cur.fetchone()['readings_balance']
-        conn.commit()
-    conn.close()
+    # conn = get_connection()
+    # with conn.cursor() as cur:
+    #     cur.execute("""
+    #         INSERT INTO users (user_id, username, first_name, last_active)
+    #         VALUES (%s, %s, %s, CURRENT_DATE)
+    #         ON CONFLICT (user_id) DO UPDATE
+    #         SET last_active = CURRENT_DATE
+    #         RETURNING readings_balance
+    #     """, (user_id, user.username, user.first_name))
+    #     balance = cur.fetchone()['readings_balance']
+    #     conn.commit()
+    # conn.close()
 
     # Проверяем реферал
     if context.args:
