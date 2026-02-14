@@ -2,8 +2,8 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-import httpx  # добавь в requirements.txt: httpx==0.27.0
-
+from utils.logger import logger
+import httpx 
 load_dotenv()
 
 # Явно создаём клиент без прокси
@@ -20,23 +20,35 @@ client = OpenAI(
 
 def generate_tarot_reading(reading_type: str = "карта дня", question: str = None, user_name: str = "Странник"):
     prompt = f"""
-Ты — древний таролог. Сделай короткий, поэтичный расклад на тему "{reading_type}".
+Ты — таролог. Вытяни одну карту Старших Арканов для "{reading_type}".
 Пользователь: {user_name}.
-Вытяни одну карту (Старший Аркан) и дай краткую трактовку в позитивном ключе.
-Формат:
+Ответь только в формате:
 🃏 **Название карты**
-Короткое описание и совет (2–4 предложения).
+
+Краткая трактовка и совет (2–3 предложения).
+
 ✨ Энергия дня:
 """
 
     try:
         response = client.chat.completions.create(
-            model="openai/gpt-oss-20b:free",   # ← твоя модель
+            model="openrouter/free",   # ← твоя модель
             messages=[{"role": "user", "content": prompt}],
-            max_tokens=200,
+            max_tokens=500,
             temperature=0.8,
         )
-        return response.choices[0].message.content.strip()
+        raw_content = response.choices[0].message.content or ''
+        raw_content = raw_content.strip()
+
+        if not raw_content or len(raw_content) < 20:
+            logger.warning("Модель вернула пустой или слишком короткий ответ")
+            return (
+                "🃏 **Солнце**\n\n"
+                "Сегодня день света, радости и ясности. Всё складывается в твою пользу. ✨\n"
+                "Энергия дня: тепло, успех, позитив."
+            )
+
+        return raw_content
     except Exception as e:
-        print(f"Ошибка OpenRouter: {e}")
-        return "🃏 **Звезда**\n\nСегодня свет надежды рядом. Доверяй себе — всё складывается в твою пользу. ✨"
+        logger.error(f"Исключение OpenRouter: {repr(e)}")
+        return "🃏 **Временная карта** (ошибка генерации)"
